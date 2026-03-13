@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Altius">
+<meta name="application-name" content="Altius Order">
+<meta name="theme-color" content="#e8a020">
+<title>Altius Order Form</title>
+
+<!-- Generate icon via canvas and inject as link tags -->
+<script>
+(function(){
+  // Draw icon on a 512×512 canvas
+  function makeIcon(size) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const ctx = c.getContext('2d');
+    const s = size;
+
+    // Background — deep dark gold-brown
+    const bg = ctx.createLinearGradient(0,0,s,s);
+    bg.addColorStop(0,'#1a0f00');
+    bg.addColorStop(.5,'#2a1800');
+    bg.addColorStop(1,'#1a0f00');
+    ctx.fillStyle = bg;
+    // Rounded rect
+    const r = s * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(r,0); ctx.lineTo(s-r,0);
+    ctx.quadraticCurveTo(s,0,s,r);
+    ctx.lineTo(s,s-r); ctx.quadraticCurveTo(s,s,s-r,s);
+    ctx.lineTo(r,s); ctx.quadraticCurveTo(0,s,0,s-r);
+    ctx.lineTo(0,r); ctx.quadraticCurveTo(0,0,r,0);
+    ctx.closePath(); ctx.fill();
+
+    // Gold border ring
+    ctx.strokeStyle = '#e8a020';
+    ctx.lineWidth = s * 0.028;
+    ctx.stroke();
+
+    // Draw layered hexagon / box stack (Altius logo concept)
+    const cx = s/2, cy = s/2;
+    const accent = '#e8a020';
+    const light  = '#f5c842';
+    const dark   = '#a06010';
+
+    function hex(cx, cy, size, color, alpha=1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for(let i=0;i<6;i++){
+        const a = Math.PI/180*(60*i - 30);
+        i===0 ? ctx.moveTo(cx+size*Math.cos(a), cy+size*Math.sin(a))
+               : ctx.lineTo(cx+size*Math.cos(a), cy+size*Math.sin(a));
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // Three stacked layers to suggest depth / "industries"
+    const unit = s * 0.29;
+    const off  = s * 0.07;
+
+    // Bottom layer (dark)
+    hex(cx, cy + off*1.1, unit, '#6a3a00', 0.9);
+    // Middle layer
+    hex(cx, cy, unit * 0.88, dark, 1);
+    // Top layer (bright gold)
+    hex(cx, cy - off*0.8, unit * 0.72, accent, 1);
+
+    // "A" letter in center
+    ctx.save();
+    ctx.fillStyle = '#0d1117';
+    ctx.font = `900 ${s*0.32}px Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('A', cx, cy - off*0.5);
+    ctx.restore();
+
+    // Tiny dot accent
+    ctx.beginPath();
+    ctx.arc(cx, cy + s*0.26, s*0.04, 0, Math.PI*2);
+    ctx.fillStyle = light;
+    ctx.fill();
+
+    return c.toDataURL('image/png');
+  }
+
+  window._iconData = makeIcon(512);
+  window._icon192 = makeIcon(192);
+
+  document.addEventListener('DOMContentLoaded', function(){
+    // Favicon
+    const fav = document.createElement('link');
+    fav.rel = 'icon'; fav.type = 'image/png'; fav.href = window._icon192;
+    document.head.appendChild(fav);
+
+    // Apple touch icon (used for home screen shortcut on iOS)
+    const apple = document.createElement('link');
+    apple.rel = 'apple-touch-icon';
+    apple.href = window._iconData;
+    document.head.appendChild(apple);
+
+    // Android / Chrome PWA manifest icon (inline manifest)
+    const manifest = {
+      name: 'Altius Order Form',
+      short_name: 'Altius',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#0b0f14',
+      theme_color: '#e8a020',
+      icons: [
+        { src: window._icon192, sizes: '192x192', type: 'image/png' },
+        { src: window._iconData, sizes: '512x512', type: 'image/png' }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+    const murl = URL.createObjectURL(blob);
+    const mlink = document.createElement('link');
+    mlink.rel = 'manifest'; mlink.href = murl;
+    document.head.appendChild(mlink);
+  });
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+/* ── RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: #0b0f14;
+  color: #dde6f0;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  padding-bottom: 40px;
+  overflow-x: hidden;
+}
+
+/* ── VARIABLES ── */
+:root {
+  --accent: #e8a020;
+  --accent2: #f5c842;
+  --glow: rgba(232,160,32,.18);
+  --surface: #141a22;
+  --card: #1a2230;
+  --border: #263040;
+  --input: #0f1520;
+  --text: #dde6f0;
+  --muted: #6a7a8e;
+  --danger: #f85149;
+  --green: #3fb950;
+  --r: 12px;
+}
+
+/* ── HEADER ── */
+.hdr {
+  background: linear-gradient(135deg,#140e00,#221600,#140e00);
+  border-bottom: 2px solid var(--accent);
+  padding: 12px 16px;
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo {
+  width: 38px; height: 38px; flex-shrink: 0;
+  background: var(--accent); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo svg { width: 20px; height: 20px; }
+.hdr-text { min-width: 0; }
+.co-name { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; color: var(--accent); line-height: 1; white-space: nowrap; }
+.co-sub { font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 1px; }
+.badge {
+  background: var(--accent); color: #0d1117;
+  font-size: 8px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 4px 8px; border-radius: 4px; text-align: center; line-height: 1.3; flex-shrink: 0;
+}
+
+/* ── LAYOUT ── */
+.wrap { max-width: 600px; margin: 0 auto; padding: 14px 12px 20px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); margin-bottom: 12px; overflow: hidden;
+}
+.card-head {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 8px 14px; display: flex; align-items: center; gap: 7px;
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.card-title { font-size: 10px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent); }
+.card-body { padding: 12px; }
+
+/* ── FORM FIELDS ── */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 10px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
+.req { color: var(--accent); }
+
+.field input,
+.field select,
+.field textarea {
+  background: var(--input); border: 1px solid var(--border);
+  border-radius: 8px; padding: 11px 12px;
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px;
+  width: 100%;
+  -webkit-appearance: none; appearance: none;
+  transition: border-color .15s, box-shadow .15s;
+  /* prevent iOS zoom on focus — font-size >= 16px */
+  font-size: 16px;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow);
+}
+.field input::placeholder, .field textarea::placeholder { color: #2a3a4e; }
+.field textarea { resize: none; }
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%236a7a8e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; cursor: pointer;
+}
+.field select option { background: #141a22; }
+
+/* grids — stack on phones */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+@media (max-width: 480px) {
+  .g2 { grid-template-columns: 1fr; }
+  .g3 { grid-template-columns: 1fr; }
+  /* date fields stay 3-col on phone */
+  .g3.date-row { grid-template-columns: 80px 1fr 90px; }
+}
+
+/* ── DYNAMIC ROWS ── */
+.rows { display: flex; flex-direction: column; gap: 10px; }
+.drow {
+  background: var(--input); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px;
+  animation: fIn .2s ease;
+}
+@keyframes fIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+.drow-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.drow-lbl { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; }
+.rm-btn {
+  width: 30px; height: 30px; flex-shrink: 0;
+  background: rgba(248,81,73,.12); border: 1px solid rgba(248,81,73,.3);
+  border-radius: 7px; color: var(--danger); font-size: 20px; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.rm-btn:active { background: rgba(248,81,73,.3); }
+
+/* ── ACCESSORIES ── */
+.acc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 360px) { .acc-grid { grid-template-columns: 1fr; } }
+.acc-item { background: var(--input); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
+.acc-lbl { font-size: 10px; font-weight: 700; color: #7ab0e8; letter-spacing: .7px; text-transform: uppercase; margin-bottom: 8px; }
+
+/* ── BUTTONS ── */
+.btn-submit {
+  width: 100%; padding: 15px 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; border-radius: 10px; color: #0d1117;
+  font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 2px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.btn-submit:active { opacity: .88; }
+
+.btn-clear {
+  width: 100%; padding: 13px;
+  background: transparent; border: 1px solid var(--border);
+  border-radius: 10px; color: var(--muted);
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: pointer; touch-action: manipulation;
+}
+.btn-clear:active { border-color: var(--danger); color: var(--danger); }
+
+.btn-add {
+  width: 100%; padding: 12px;
+  background: rgba(232,160,32,.07); border: 1.5px dashed rgba(232,160,32,.35);
+  border-radius: 8px; color: var(--accent);
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 10px; touch-action: manipulation;
+}
+.btn-add:active { background: rgba(232,160,32,.18); }
+
+.actions { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+
+/* ── MODAL ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.78);
+  z-index: 200;
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--surface);
+  border-top: 2px solid var(--accent);
+  border-radius: 18px 18px 0 0;
+  width: 100%; max-width: 600px;
+  max-height: 88vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 14px 44px;
+  transform: translateY(50px);
+  transition: transform .3s cubic-bezier(.34,1.2,.64,1);
+}
+.overlay.open .modal { transform: translateY(0); }
+
+.modal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 2px; color: var(--accent); }
+.modal-close {
+  width: 32px; height: 32px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--muted); font-size: 15px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  touch-action: manipulation;
+}
+.modal-close:active { border-color: var(--danger); color: var(--danger); }
+
+/* export buttons row */
+.exp-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 16px;
+}
+.btn-pdf {
+  padding: 13px 8px;
+  background: var(--accent); border: none; border-radius: 9px;
+  color: #0d1117; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; touch-action: manipulation; text-align: center;
+}
+.btn-pdf:active { background: var(--accent2); }
+.btn-jpg {
+  padding: 13px 8px;
+  background: #1a3a2a; border: 1px solid #2e6644;
+  border-radius: 9px; color: #5ed89a;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; touch-action: manipulation; text-align: center;
+}
+.btn-jpg:active { background: #1f4a34; }
+.btn-back {
+  width: 100%; padding: 12px;
+  background: transparent; border: 1px solid var(--border);
+  border-radius: 9px; color: var(--muted);
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+  cursor: pointer; margin-top: 8px; touch-action: manipulation;
+}
+.btn-back:active { border-color: var(--accent); color: var(--accent); }
+
+/* ── LOADING OVERLAY ── */
+.loading {
+  position: fixed; inset: 0;
+  background: rgba(11,15,20,.88);
+  z-index: 500;
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+}
+.loading.show { display: flex; }
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-msg { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--green); color: #0d1117;
+  padding: 11px 22px; border-radius: 30px;
+  font-size: 13px; font-weight: 700;
+  z-index: 999;
+  transition: transform .35s cubic-bezier(.34,1.5,.64,1);
+  pointer-events: none; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ══════════════════════════════════
+   PRINT STYLES — A4 clean invoice
+   ══════════════════════════════════ */
+@media print {
+  @page { size: A4; margin: 14mm 15mm; }
+  body > * { display: none !important; }
+  #printDoc { display: block !important; }
+  #printDoc {
+    font-family: Arial, sans-serif;
+    font-size: 11pt; color: #111; background: #fff;
+  }
+  .pi-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 2pt solid #c8820a; padding-bottom: 8pt; margin-bottom: 10pt;
+  }
+  .pi-coname { font-size: 22pt; font-weight: 900; letter-spacing: 2pt; color: #c8820a; line-height:1; }
+  .pi-cosub  { font-size: 8pt; color: #888; letter-spacing:1pt; text-transform:uppercase; margin-top:2pt; }
+  .pi-rtitle { font-size: 15pt; font-weight:700; color:#c8820a; letter-spacing:1.5pt; text-transform:uppercase; }
+  .pi-rdate  { font-size: 9pt; color:#555; margin-top:3pt; text-align:right; }
+  .pi-infobar { display:flex; border:1pt solid #ddd; margin-bottom:11pt; }
+  .pi-ic { flex:1; padding:6pt 9pt; border-right:1pt solid #ddd; }
+  .pi-ic:last-child { border-right:none; }
+  .pi-iclbl { font-size:7pt; font-weight:700; text-transform:uppercase; letter-spacing:.7pt; color:#888; margin-bottom:2pt; }
+  .pi-icval { font-size:10.5pt; font-weight:600; }
+  .pi-tbl { width:100%; border-collapse:collapse; }
+  .pi-tbl .pi-cat { background:#fdf3e3; font-size:8pt; font-weight:700; text-transform:uppercase; color:#b07010; padding:4pt 8pt; border-top:1pt solid #e8c46a; border-bottom:1pt solid #e8c46a; }
+  .pi-tbl th { background:#fff8ee; font-size:8pt; font-weight:700; text-transform:uppercase; color:#996600; padding:5pt 8pt; text-align:left; border-bottom:1.5pt solid #e8c46a; }
+  .pi-tbl th.tr { text-align:right; }
+  .pi-tbl td { padding:5pt 8pt; border-bottom:.5pt solid #eee; font-size:10.5pt; }
+  .pi-tbl td.tr { text-align:right; font-weight:700; }
+  .pi-tbl td.ix { color:#bbb; font-size:8pt; width:18pt; }
+  .pi-notes { margin-top:9pt; border:1pt solid #e8c46a; border-radius:3pt; padding:6pt 9pt; background:#fffdf5; }
+  .pi-nlbl { font-size:7.5pt; font-weight:700; text-transform:uppercase; letter-spacing:.7pt; color:#b07010; margin-bottom:3pt; }
+  .pi-nval { font-size:10pt; color:#333; line-height:1.5; white-space:pre-wrap; }
+  .pi-end { margin-top:14pt; border-top:1pt solid #eee; }
+}
+#printDoc { display: none; }
+
+/* ── PREVIEW CARDS (dark modal) ── */
+.pv-card { background:var(--card); border:1px solid var(--border); border-radius:9px; margin-bottom:10px; overflow:hidden; }
+.pv-head { padding:8px 12px; font-size:9px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
+.pv-row { display:flex; justify-content:space-between; align-items:baseline; padding:6px 12px; border-bottom:1px solid var(--border); font-size:14px; }
+.pv-row:last-child { border-bottom:none; }
+.pv-lbl { color:var(--muted); font-size:13px; }
+.pv-val { font-weight:600; text-align:right; max-width:60%; word-break:break-word; }
+.pv-tbl { width:100%; border-collapse:collapse; font-size:14px; }
+.pv-tbl th { padding:7px 11px; font-size:9px; font-weight:700; letter-spacing:.9px; text-transform:uppercase; color:var(--accent); background:var(--surface); border-bottom:1px solid var(--border); text-align:left; }
+.pv-tbl th.tr { text-align:right; }
+.pv-tbl td { padding:7px 11px; border-bottom:1px solid var(--border); }
+.pv-tbl td.tr { text-align:right; font-weight:700; }
+.pv-tbl td.ix { color:var(--muted); font-size:11px; width:26px; }
+.pv-tbl tr:last-child td { border-bottom:none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0d1117" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 2 7 12 12 22 7"/>
+        <polyline points="2 17 12 22 22 17"/>
+        <polyline points="2 12 12 17 22 12"/>
+      </svg>
+    </div>
+    <div class="hdr-text">
+      <div class="co-name">ALTIUS INDUSTRIES</div>
+      <div class="co-sub">MC Render · Marble Chips Plaster</div>
+    </div>
+  </div>
+  <div class="badge">ORDER<br>FORM</div>
+</div>
+
+<!-- FORM -->
+<div class="wrap">
+
+  <!-- DATE -->
+  <div class="card">
+    <div class="card-head"><div class="dot"></div><span class="card-title">Order Date</span></div>
+    <div class="card-body">
+      <div class="g3 date-row">
+        <div class="field">
+          <label>Day <span class="req">*</span></label>
+          <input type="number" id="fDay" inputmode="numeric" min="1" max="31" placeholder="DD">
+        </div>
+        <div class="field">
+          <label>Month <span class="req">*</span></label>
+          <select id="fMonth">
+            <option value="">Month</option>
+            <option>January</option><option>February</option><option>March</option>
+            <option>April</option><option>May</option><option>June</option>
+            <option>July</option><option>August</option><option>September</option>
+            <option>October</option><option>November</option><option>December</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Year <span class="req">*</span></label>
+          <input type="number" id="fYear" inputmode="numeric" placeholder="YYYY" min="2024" max="2035">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER -->
+  <div class="card">
+    <div class="card-head"><div class="dot"></div><span class="card-title">Customer Information</span></div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+      <div class="g2">
+        <div class="field">
+          <label>Customer Name <span class="req">*</span></label>
+          <input type="text" id="fCust" placeholder="NAME OR COMPANY" autocomplete="off" oninput="this.value=this.value.toUpperCase()">
+        </div>
+        <div class="field">
+          <label>Contact Number</label>
+          <input type="tel" id="fTel" inputmode="tel" placeholder="+971 50 000 0000">
+        </div>
+      </div>
+      <div class="field">
+        <label>Delivery Address</label>
+        <textarea id="fAddr" rows="2" placeholder="SITE / AREA, EMIRATE…" oninput="this.value=this.value.toUpperCase()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- MC RENDER -->
+  <div class="card">
+    <div class="card-head"><div class="dot"></div><span class="card-title">MC Render – Marble Chips Plaster</span></div>
+    <div class="card-body">
+      <div class="rows" id="mcRows"></div>
+      <button class="btn-add" onclick="addMc()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Colour
+      </button>
+    </div>
+  </div>
+
+  <!-- MARBLE CHIPS -->
+  <div class="card">
+    <div class="card-head"><div class="dot"></div><span class="card-title">Marble Chips</span></div>
+    <div class="card-body">
+      <div class="rows" id="chipRows"></div>
+      <button class="btn-add" onclick="addChip()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Marble Chips Entry
+      </button>
+    </div>
+  </div>
+
+  <!-- ACCESSORIES -->
+  <div class="card">
+    <div class="card-head"><div class="dot"></div><span class="card-title">Accessories</span></div>
+    <div class="card-body">
+      <div class="acc-grid">
+        <div class="acc-item">
+          <div class="acc-lbl">📏 Plastic Spacer Line</div>
+          <div class="field">
+            <label>Quantity (Nos)</label>
+            <input type="number" id="fSpacer" inputmode="numeric" min="0" placeholder="0" style="text-align:center">
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-lbl">📐 Plastic Corner</div>
+          <div class="field">
+            <label>Quantity (Nos)</label>
+            <input type="number" id="fCorner" inputmode="numeric" min="0" placeholder="0" style="text-align:center">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="card">
+    <div class="card-head"><div class="dot"></div><span class="card-title">Special Requests / Notes</span></div>
+    <div class="card-body">
+      <div class="field">
+        <textarea id="fNotes" rows="3" placeholder="e.g. Deliver before 9am, call site manager on arrival…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="actions">
+    <button class="btn-submit" onclick="preview()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d1117" stroke-width="2.5" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      PREVIEW &amp; EXPORT
+    </button>
+    <button class="btn-clear" onclick="clearForm()">↺ &nbsp;Clear Form</button>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- HIDDEN PRINT INVOICE -->
+<div id="printDoc"></div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="bgClose(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">ORDER PREVIEW</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="pvContent"></div>
+    <div class="exp-row">
+      <button class="btn-pdf" onclick="doPDF()">🖨&nbsp; PDF / Print</button>
+      <button class="btn-jpg" id="btnJpg" onclick="doJPG()">🖼&nbsp; Save JPG</button>
+    </div>
+    <button class="btn-back" onclick="closeModal()">← Back to Edit</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-msg" id="loadMsg">Generating image…</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+let mcN = 0, chipN = 0;
+const $ = id => document.getElementById(id);
+const val = id => ($( id)?.value || '').trim();
+
+/* ── INIT ── */
+window.addEventListener('load', () => {
+  const d = new Date();
+  $('fDay').value = d.getDate();
+  $('fMonth').selectedIndex = d.getMonth() + 1;
+  $('fYear').value = d.getFullYear();
+  addMc();
+  addChip();
+});
+
+/* ── MC RENDER ROWS ── */
+function addMc() {
+  mcN++;
+  const id = mcN;
+  const el = document.createElement('div');
+  el.className = 'drow'; el.id = `mc${id}`;
+  el.innerHTML = `
+    <div class="drow-top">
+      <span class="drow-lbl">Colour ${String(id).padStart(2,'0')}</span>
+      ${id > 1 ? `<button class="rm-btn" onclick="rmEl('mc${id}')">−</button>` : '<span></span>'}
+    </div>
+    <div class="g2">
+      <div class="field">
+        <label>Colour Name</label>
+        <input type="text" id="mcc${id}" placeholder="E.G. IVORY, SAND…" autocomplete="off"
+          oninput="this.value=this.value.toUpperCase()">
+      </div>
+      <div class="field">
+        <label>Bags</label>
+        <input type="number" id="mcq${id}" inputmode="numeric" min="0" placeholder="0" style="text-align:center">
+      </div>
+    </div>`;
+  $('mcRows').appendChild(el);
+}
+
+/* ── MARBLE CHIPS ROWS ── */
+function addChip() {
+  chipN++;
+  const id = chipN;
+  const el = document.createElement('div');
+  el.className = 'drow'; el.id = `ch${id}`;
+  el.innerHTML = `
+    <div class="drow-top">
+      <span class="drow-lbl">Entry ${String(id).padStart(2,'0')}</span>
+      ${id > 1 ? `<button class="rm-btn" onclick="rmEl('ch${id}')">−</button>` : '<span></span>'}
+    </div>
+    <div class="g3">
+      <div class="field">
+        <label>Name</label>
+        <input type="text" id="chn${id}" placeholder="E.G. WHITE…" autocomplete="off"
+          oninput="this.value=this.value.toUpperCase()">
+      </div>
+      <div class="field">
+        <label>Bags</label>
+        <input type="number" id="chq${id}" inputmode="numeric" min="0" placeholder="0" style="text-align:center">
+      </div>
+      <div class="field">
+        <label>Kg</label>
+        <input type="number" id="chk${id}" inputmode="numeric" min="0" placeholder="0" style="text-align:center">
+      </div>
+    </div>`;
+  $('chipRows').appendChild(el);
+}
+
+function rmEl(id) { const el = $(id); if(el) el.remove(); }
+
+/* ── COLLECT ── */
+function getMc() {
+  return [...document.querySelectorAll('#mcRows .drow')].map(r => {
+    const n = r.id.replace('mc','');
+    return { col: val(`mcc${n}`), qty: val(`mcq${n}`) };
+  }).filter(x => x.col || x.qty);
+}
+function getChip() {
+  return [...document.querySelectorAll('#chipRows .drow')].map(r => {
+    const n = r.id.replace('ch','');
+    return { name: val(`chn${n}`), qty: val(`chq${n}`), kg: val(`chk${n}`) };
+  }).filter(x => x.name || x.qty || x.kg);
+}
+function getAcc() {
+  const list = [];
+  const sq = val('fSpacer'), cq = val('fCorner');
+  if(sq && sq!=='0') list.push({ label:'Plastic Spacer Line', qty:sq, unit:'Nos' });
+  if(cq && cq!=='0') list.push({ label:'Plastic Corner',      qty:cq, unit:'Nos' });
+  return list;
+}
+
+/* ── PREVIEW ── */
+function preview() {
+  const day=val('fDay'), month=val('fMonth'), year=val('fYear'), cust=val('fCust');
+  if(!cust)               { showToast('⚠ Enter customer name', true); return; }
+  if(!day||!month||!year) { showToast('⚠ Enter order date', true); return; }
+
+  const mc=getMc(), chip=getChip(), acc=getAcc(), notes=val('fNotes');
+  const tel=val('fTel'), addr=val('fAddr');
+  if(!mc.length && !chip.length && !acc.length) { showToast('⚠ Add at least one item', true); return; }
+
+  /* build dark preview */
+  let html = `<div class="pv-card">
+    <div class="pv-head" style="background:var(--surface);color:var(--accent)">Order Summary</div>
+    <div class="pv-row"><span class="pv-lbl">Date</span><span class="pv-val">${day} ${month} ${year}</span></div>
+    <div class="pv-row"><span class="pv-lbl">Customer</span><span class="pv-val">${cust}</span></div>
+    ${tel?`<div class="pv-row"><span class="pv-lbl">Contact</span><span class="pv-val">${tel}</span></div>`:''}
+    ${addr?`<div class="pv-row"><span class="pv-lbl">Address</span><span class="pv-val">${addr}</span></div>`:''}
+  </div>`;
+
+  if(mc.length) html += `<div class="pv-card">
+    <div class="pv-head" style="background:var(--surface);color:#7ed87a">MC Render – Marble Chips Plaster</div>
+    <table class="pv-tbl"><thead><tr>
+      <th style="width:26px">#</th><th>Colour</th><th class="tr">Bags</th>
+    </tr></thead><tbody>
+    ${mc.map((r,i)=>`<tr>
+      <td class="ix">${String(i+1).padStart(2,'0')}</td>
+      <td>${r.col||'—'}</td>
+      <td class="tr" style="color:var(--accent)">${r.qty||'—'}</td>
+    </tr>`).join('')}
+    </tbody></table></div>`;
+
+  if(chip.length) html += `<div class="pv-card">
+    <div class="pv-head" style="background:var(--surface);color:#7ab0e8">Marble Chips</div>
+    <table class="pv-tbl"><thead><tr>
+      <th style="width:26px">#</th><th>Name</th><th class="tr">Bags</th><th class="tr">Kg</th>
+    </tr></thead><tbody>
+    ${chip.map((r,i)=>`<tr>
+      <td class="ix">${String(i+1).padStart(2,'0')}</td>
+      <td>${r.name||'—'}</td>
+      <td class="tr" style="color:var(--accent)">${r.qty||'—'}</td>
+      <td class="tr" style="color:var(--accent2)">${r.kg||'—'}</td>
+    </tr>`).join('')}
+    </tbody></table></div>`;
+
+  if(acc.length) html += `<div class="pv-card">
+    <div class="pv-head" style="background:var(--surface);color:var(--muted)">Accessories</div>
+    <table class="pv-tbl"><tbody>
+    ${acc.map((a,i)=>`<tr>
+      <td class="ix">${String(i+1).padStart(2,'0')}</td>
+      <td>${a.label}</td>
+      <td class="tr" style="color:var(--accent)">${a.qty} ${a.unit}</td>
+    </tr>`).join('')}
+    </tbody></table></div>`;
+
+  if(notes) html += `<div class="pv-card">
+    <div class="pv-head" style="background:var(--surface);color:var(--muted)">Notes</div>
+    <div style="padding:10px 12px;font-size:14px;line-height:1.6;white-space:pre-wrap">${notes}</div>
+  </div>`;
+
+  $('pvContent').innerHTML = html;
+
+  /* build print/jpg invoice */
+  $('printDoc').innerHTML = buildInvoice(day,month,year,cust,tel,addr,mc,chip,acc,notes);
+
+  $('overlay').classList.add('open');
+  showToast('✓ Order ready');
+}
+
+/* ── BUILD INVOICE HTML (used by both PDF and JPG) ── */
+function buildInvoice(day,month,year,cust,tel,addr,mc,chip,acc,notes) {
+  let n=1, tbody='';
+
+  if(mc.length) {
+    tbody += `<tr><td class="pi-cat" colspan="4">MC Render – Marble Chips Plaster</td></tr>`;
+    mc.forEach(r => { tbody += `<tr>
+      <td class="ix">${String(n++).padStart(2,'0')}</td>
+      <td>${r.col||'—'}</td>
+      <td class="tr">${r.qty ? r.qty+' Bags':''}</td>
+      <td></td></tr>`; });
+  }
+  if(chip.length) {
+    tbody += `<tr><td class="pi-cat" colspan="4">Marble Chips</td></tr>`;
+    chip.forEach(r => { tbody += `<tr>
+      <td class="ix">${String(n++).padStart(2,'0')}</td>
+      <td>${r.name||'—'}</td>
+      <td class="tr">${r.qty ? r.qty+' Bags':''}</td>
+      <td class="tr">${r.kg ? r.kg+' Kg':''}</td></tr>`; });
+  }
+  if(acc.length) {
+    tbody += `<tr><td class="pi-cat" colspan="4">Accessories</td></tr>`;
+    acc.forEach(a => { tbody += `<tr>
+      <td class="ix">${String(n++).padStart(2,'0')}</td>
+      <td>${a.label}</td>
+      <td class="tr" colspan="2">${a.qty} ${a.unit}</td></tr>`; });
+  }
+
+  const infobar = [
+    `<div class="pi-ic"><div class="pi-iclbl">Customer</div><div class="pi-icval">${cust}</div></div>`,
+    tel ? `<div class="pi-ic"><div class="pi-iclbl">Contact</div><div class="pi-icval">${tel}</div></div>` : '',
+    addr ? `<div class="pi-ic"><div class="pi-iclbl">Address</div><div class="pi-icval">${addr}</div></div>` : ''
+  ].join('');
+
+  return `
+  <div class="pi-head">
+    <div>
+      <div class="pi-coname">ALTIUS INDUSTRIES</div>
+      <div class="pi-cosub">MC Render &middot; Marble Chips Plaster &middot; UAE</div>
+    </div>
+    <div>
+      <div class="pi-rtitle">Order Form</div>
+      <div class="pi-rdate">${day} ${month} ${year}</div>
+    </div>
+  </div>
+  <div class="pi-infobar">${infobar}</div>
+  <table class="pi-tbl">
+    <thead><tr>
+      <th style="width:20pt">#</th>
+      <th>Description</th>
+      <th class="tr" style="width:75pt">Qty</th>
+      <th class="tr" style="width:55pt">Kg</th>
+    </tr></thead>
+    <tbody>${tbody}</tbody>
+  </table>
+  ${notes?`<div class="pi-notes"><div class="pi-nlbl">Special Requests / Notes</div><div class="pi-nval">${notes}</div></div>`:''}
+  <div class="pi-end"></div>`;
+}
+
+/* ── PDF EXPORT ── */
+function doPDF() {
+  const cust = val('fCust') || 'ORDER';
+  const orig = document.title;
+  document.title = cust;
+  setTimeout(() => { window.print(); document.title = orig; }, 80);
+}
+
+/* ── JPG EXPORT ── */
+function doJPG() {
+  const cust = val('fCust') || 'ORDER';
+  const fname = cust.replace(/[^A-Z0-9 ]/gi,'').trim().replace(/\s+/g,'_') || 'ORDER';
+  const inv = $('printDoc');
+  if(!inv || !inv.innerHTML.trim()) { showToast('⚠ Preview first'); return; }
+
+  showLoading('Generating image…');
+
+  /* build a standalone white render container */
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:absolute;left:-9999px;top:0;width:720px;padding:36px;background:#fff;color:#111;font-family:Arial,sans-serif;font-size:13px;box-sizing:border-box;';
+  wrap.innerHTML = inv.innerHTML;
+  document.body.appendChild(wrap);
+
+  /* force inline styles — html2canvas ignores @media print */
+  inlineInvoiceStyles(wrap);
+
+  html2canvas(wrap, {
+    scale: 2,
+    useCORS: true,
+    allowTaint: true,
+    backgroundColor: '#ffffff',
+    logging: false,
+    width: wrap.offsetWidth,
+    height: wrap.scrollHeight
+  }).then(canvas => {
+    document.body.removeChild(wrap);
+    hideLoading();
+    /* download */
+    const a = document.createElement('a');
+    a.download = `${fname}.jpg`;
+    a.href = canvas.toDataURL('image/jpeg', 0.93);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast('✓ JPG saved!');
+  }).catch(err => {
+    if(document.body.contains(wrap)) document.body.removeChild(wrap);
+    hideLoading();
+    console.error(err);
+    showToast('⚠ JPG failed, try PDF');
+  });
+}
+
+function inlineInvoiceStyles(root) {
+  const s = (el, css) => { if(el) Object.assign(el.style, css); };
+
+  root.querySelectorAll('.pi-head').forEach(el => s(el, {display:'flex',justifyContent:'space-between',alignItems:'flex-end',borderBottom:'2px solid #c8820a',paddingBottom:'10px',marginBottom:'12px'}));
+  root.querySelectorAll('.pi-coname').forEach(el => s(el, {fontSize:'26px',fontWeight:'900',letterSpacing:'3px',color:'#c8820a',lineHeight:'1'}));
+  root.querySelectorAll('.pi-cosub').forEach(el => s(el, {fontSize:'10px',color:'#888',letterSpacing:'1px',textTransform:'uppercase',marginTop:'3px'}));
+  root.querySelectorAll('.pi-rtitle').forEach(el => s(el, {fontSize:'18px',fontWeight:'700',color:'#c8820a',letterSpacing:'2px',textTransform:'uppercase',textAlign:'right'}));
+  root.querySelectorAll('.pi-rdate').forEach(el => s(el, {fontSize:'11px',color:'#555',marginTop:'3px',textAlign:'right'}));
+  root.querySelectorAll('.pi-infobar').forEach(el => s(el, {display:'flex',border:'1px solid #ddd',marginBottom:'14px'}));
+  root.querySelectorAll('.pi-ic').forEach((el,i,all) => { s(el,{flex:'1',padding:'7px 10px',borderRight:'1px solid #ddd'}); if(i===all.length-1) el.style.borderRight='none'; });
+  root.querySelectorAll('.pi-iclbl').forEach(el => s(el, {fontSize:'9px',fontWeight:'700',textTransform:'uppercase',letterSpacing:'1px',color:'#888',marginBottom:'3px'}));
+  root.querySelectorAll('.pi-icval').forEach(el => s(el, {fontSize:'13px',fontWeight:'600',color:'#111'}));
+  root.querySelectorAll('.pi-tbl').forEach(el => s(el, {width:'100%',borderCollapse:'collapse',marginBottom:'10px'}));
+  root.querySelectorAll('.pi-cat').forEach(el => s(el, {background:'#fdf3e3',fontSize:'10px',fontWeight:'700',textTransform:'uppercase',color:'#b07010',padding:'5px 10px',borderTop:'1px solid #e8c46a',borderBottom:'1px solid #e8c46a'}));
+  root.querySelectorAll('.pi-tbl th').forEach(el => s(el, {background:'#fff8ee',fontSize:'10px',fontWeight:'700',textTransform:'uppercase',color:'#996600',padding:'6px 10px',textAlign:'left',borderBottom:'2px solid #e8c46a'}));
+  root.querySelectorAll('.pi-tbl td').forEach(el => { s(el,{padding:'6px 10px',borderBottom:'1px solid #eee',fontSize:'13px',color:'#111'}); if(el.classList.contains('tr')) el.style.textAlign='right'; if(el.classList.contains('ix')){el.style.color='#bbb';el.style.fontSize='10px';} });
+  root.querySelectorAll('.pi-notes').forEach(el => s(el, {marginTop:'10px',border:'1px solid #e8c46a',borderRadius:'3px',padding:'7px 10px',background:'#fffdf5'}));
+  root.querySelectorAll('.pi-nlbl').forEach(el => s(el, {fontSize:'9px',fontWeight:'700',textTransform:'uppercase',letterSpacing:'1px',color:'#b07010',marginBottom:'4px'}));
+  root.querySelectorAll('.pi-nval').forEach(el => s(el, {fontSize:'12px',color:'#333',lineHeight:'1.5',whiteSpace:'pre-wrap'}));
+  root.querySelectorAll('.pi-end').forEach(el => s(el, {marginTop:'14px',borderTop:'1px solid #eee'}));
+}
+
+/* ── MODAL UTILS ── */
+function closeModal() { $('overlay').classList.remove('open'); }
+function bgClose(e) { if(e.target === $('overlay')) closeModal(); }
+
+/* ── LOADING ── */
+function showLoading(msg) { $('loadMsg').textContent = msg || ''; $('loading').classList.add('show'); }
+function hideLoading() { $('loading').classList.remove('show'); }
+
+/* ── TOAST ── */
+function showToast(msg, warn=false) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.background = warn ? '#e84040' : 'var(--green)';
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ── CLEAR ── */
+function clearForm() {
+  if(!confirm('Clear all form data?')) return;
+  ['fDay','fMonth','fYear','fCust','fTel','fAddr','fSpacer','fCorner','fNotes']
+    .forEach(id => { const el=$(id); if(el){ el.tagName==='SELECT'?el.selectedIndex=0:el.value=''; } });
+  $('mcRows').innerHTML = '';
+  $('chipRows').innerHTML = '';
+  mcN = 0; chipN = 0;
+  addMc(); addChip();
+  const d = new Date();
+  $('fDay').value=d.getDate();
+  $('fMonth').selectedIndex=d.getMonth()+1;
+  $('fYear').value=d.getFullYear();
+}
+</script>
+</body>
+</html>
